@@ -1,14 +1,23 @@
-FROM python:latest
+FROM python:3.13-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
 WORKDIR /app
 
+# Dependencies first, so this layer is cached until requirements.txt changes
 COPY requirements.txt .
-RUN pip install -r requirements.txt --break-system-packages
+RUN pip install -r requirements.txt
 
-add src /app/src
-
+COPY src/ ./src/
 COPY cheerlights_telegram_bot.py .
 
-RUN chmod +x cheerlights_telegram_bot.py
+# config.json is NOT part of the image: docker-compose.yaml bind-mounts it at /app.
+# Run as an unprivileged user (uid 1000, same as the Pi's default user). The bot only reads that
+# file and writes nothing at runtime, so no writable folder is needed.
+RUN useradd --uid 1000 --no-create-home --shell /usr/sbin/nologin app
+USER app
 
-CMD ./cheerlights_telegram_bot.py
+CMD ["python", "cheerlights_telegram_bot.py"]

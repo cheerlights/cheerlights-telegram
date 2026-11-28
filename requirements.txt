@@ -1,7 +1,23 @@
-python-telegram-bot==21.6
-requests
-sqlalchemy
-sqlalchemy-utils
-pymssql
-pymysql
-psycopg2-binary
+# Pinned for reproducible builds. Resolved 2026-11-28 for CPython 3.13 on linux/aarch64
+# (binary wheels only, matching the Dockerfile's python:3.13-slim base on the Raspberry Pi).
+# To update: change a version, rebuild, and re-run tests/test_bot_simulation.py.
+
+# Direct dependencies
+python-telegram-bot==22.8
+requests==2.34.2
+SQLAlchemy==2.1.9
+SQLAlchemy-Utils==0.43.0                        # only used by src/db_create.py
+pymssql==2.4.6                                  # SQL Server driver (production)
+PyMySQL==1.2.4                                  # MySQL/MariaDB driver
+psycopg2-binary==2.9.13                         # PostgreSQL driver
+
+# Transitive dependencies
+anyio==4.16.0
+certifi==2026.11.20
+charset-normalizer==3.5.3
+h11==0.16.0
+httpcore==1.0.9
+httpx==0.28.1
+idna==3.20
+typing_extensions==4.16.0
+urllib3==2.8.0
